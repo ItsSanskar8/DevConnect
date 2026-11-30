@@ -27,7 +27,6 @@ public class HealthController {
 
         return map;
     }
-
     // JACKSON : converts Java Objects to HTTP request compatible format JSON
 
 }
