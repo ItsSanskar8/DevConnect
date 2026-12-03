@@ -74,4 +74,12 @@ public class DeveloperServiceImpl implements DeveloperService {
         return newDeveloper;
     }
 
+    @Override
+    public Developer updateDeveloper(Long developerId, Map<String, Object> updatedValues) {
+        if (!developers.containsKey(developerId)) {
+            return null;
+        }
+
+        return null;
+    }
 }
