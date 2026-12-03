@@ -4,16 +4,54 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "developers")
+@IdClass(DeveloperId.class)
 public class Developer {
-    private Long id;
+
+    // @EmbeddedId
+    // private DeveloperId developerId;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "developerId")
+    private Long developerId;
+
+    @Column(name = "name", nullable = false)
     private String name;
+
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
+
+    @Column(name = "phoneNumber", nullable = false, unique = true)
     private String phoneNumber;
+
+    @Column(name = "bio", length = 1000)
     private String bio;
-    private String city;
-    private List<String> skills;
+
+    @Column(name = "linkedInURL")
     private String linkedInURL;
+
+    @Column(name = "githubURL")
     private String githubInURL;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "skills", joinColumns = @JoinColumn(name = "developerId"))
+    private List<String> skills;
+    private String city;
     private Double yearsOfExperience;
     private LocalDateTime createdAt;
 
@@ -22,7 +60,7 @@ public class Developer {
     }
 
     public Developer(Long id, String name, String email) {
-        this.id = id;
+        this.developerId = id;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
@@ -30,7 +68,7 @@ public class Developer {
     }
 
     public Developer(Long id, String name, String email, String phoneNumber) {
-        this.id = id;
+        this.developerId = id;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
@@ -39,11 +77,11 @@ public class Developer {
     }
 
     public Long getId() {
-        return id;
+        return developerId;
     }
 
     public void setId(long id2) {
-        this.id = id2;
+        this.developerId = id2;
     }
 
     public String getName() {
