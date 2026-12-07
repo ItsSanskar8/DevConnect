@@ -9,10 +9,17 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.stereotype.Service;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
+
+    private final DeveloperRepository developerRepository;
+
+    DeveloperServiceImpl(DeveloperRepository developerRepository) {
+        this.developerRepository = developerRepository;
+    }
 
     private final Map<Long, Developer> developers = new ConcurrentHashMap<>();
     private final AtomicLong idCounter = new AtomicLong(1);

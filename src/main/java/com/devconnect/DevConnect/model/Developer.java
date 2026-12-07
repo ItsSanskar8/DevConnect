@@ -7,19 +7,22 @@ import java.util.List;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
-import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
+/**
+ * Developer is a JPA entity mapped to the "developers" table.
+ * Hibernate will create/manage this table based on our annotations.
+ */
 @Entity
 @Table(name = "developers")
-@IdClass(DeveloperId.class)
 public class Developer {
 
     // @EmbeddedId
@@ -39,13 +42,13 @@ public class Developer {
     @Column(name = "phoneNumber", nullable = false, unique = true)
     private String phoneNumber;
 
-    @Column(name = "bio", length = 1000)
+    @Column(name = "bio", nullable = false, length = 1000)
     private String bio;
 
-    @Column(name = "linkedInURL")
+    @Column(name = "linkedInURL", unique = true)
     private String linkedInURL;
 
-    @Column(name = "githubURL")
+    @Column(name = "githubURL", unique = true)
     private String githubInURL;
 
     @ElementCollection(fetch = FetchType.LAZY)
@@ -53,10 +56,25 @@ public class Developer {
     private List<String> skills;
     private String city;
     private Double yearsOfExperience;
+
+    @Column(name = "createdAt")
     private LocalDateTime createdAt;
 
-    public Developer() {
-        createdAt = LocalDateTime.now();
+    @Column(name = "updatedAt")
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public Developer() { // Required by JPA — must have no-arg constructor
     }
 
     public Developer(Long id, String name, String email) {
@@ -162,6 +180,14 @@ public class Developer {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     public String getCity() {
