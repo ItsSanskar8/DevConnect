@@ -29,8 +29,14 @@ public class DeveloperController {
     }
 
     @GetMapping("/")
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getDevelopers() {
+        List<Developer> developers = developerService.getAllDevelopers();
+
+        if (developers == null || developers.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(developers);
     }
 
     @GetMapping("/{id}")
@@ -48,7 +54,13 @@ public class DeveloperController {
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "0") int count) {
-        return ResponseEntity.ok(developerService.getDevelopersBySkill(skill));
+        List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
+
+        if (developerWithSkills == null || developerWithSkills.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(developerWithSkills);
     }
 
     @PostMapping

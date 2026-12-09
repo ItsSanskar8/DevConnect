@@ -4,23 +4,22 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.CollectionTable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-/**
- * Developer is a JPA entity mapped to the "developers" table.
- * Hibernate will create/manage this table based on our annotations.
- */
 @Entity
 @Table(name = "developers")
 public class Developer {
@@ -51,9 +50,10 @@ public class Developer {
     @Column(name = "githubURL", unique = true)
     private String githubInURL;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "skills", joinColumns = @JoinColumn(name = "developerId"))
-    private List<String> skills;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "DeveloperSkills", joinColumns = @JoinColumn(name = "developerId"), inverseJoinColumns = @JoinColumn(name = "skillsId"))
+    private List<Skills> skills;
+
     private String city;
     private Double yearsOfExperience;
 
@@ -62,6 +62,13 @@ public class Developer {
 
     @Column(name = "updatedAt")
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
+
+    @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
+    private List<ProjectMember> enrolledProjects = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
@@ -74,7 +81,7 @@ public class Developer {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Developer() { // Required by JPA — must have no-arg constructor
+    public Developer() {
     }
 
     public Developer(Long id, String name, String email) {
@@ -126,11 +133,11 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skills> getSkills() {
         return skills;
     }
 
-    public void setSkills(List<String> skills) {
+    public void setSkills(List<Skills> skills) {
         if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
@@ -139,14 +146,14 @@ public class Developer {
 
     }
 
-    public void addSkill(String skill) {
+    public void addSkill(Skills skill) {
         if (skills == null) {
             skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
 
-    public void addSkills(List<String> skills) {
+    public void addSkills(List<Skills> skills) {
         if (skills == null) {
             this.skills = skills;
         } else {
@@ -204,5 +211,21 @@ public class Developer {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+
+    public List<ProjectMember> getEnrolledProjects() {
+        return enrolledProjects;
+    }
+
+    public void setEnrolledProjects(List<ProjectMember> enrolledProjects) {
+        this.enrolledProjects = enrolledProjects;
     }
 }

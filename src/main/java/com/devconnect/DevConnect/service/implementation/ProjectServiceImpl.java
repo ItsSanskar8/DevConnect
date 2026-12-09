@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.stereotype.Service;
 
 import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.model.ProjectStatus;
 import com.devconnect.DevConnect.service.ProjectService;
 
 @Service
@@ -33,15 +34,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<Project> getProjectsByTech(String tech) {
-        List<Project> projectsWithTech = new ArrayList<>();
-
-        for (Project project : projects.values()) {
-            if (project.getTechStack() != null && project.getTechStack().contains(tech)) {
-                projectsWithTech.add(project);
-            }
-        }
-
-        return projectsWithTech;
+        return new ArrayList<>();
     }
 
     @Override
@@ -49,16 +42,14 @@ public class ProjectServiceImpl implements ProjectService {
         for (Project existingProject : projects.values()) {
             boolean titleMatch = newProject.getTitle() != null &&
                     newProject.getTitle().equals(existingProject.getTitle());
-            boolean repoMatch = newProject.getRepoUrl() != null &&
-                    newProject.getRepoUrl().equals(existingProject.getRepoUrl());
 
-            if (titleMatch || repoMatch) {
+            if (titleMatch) {
                 return null;
             }
         }
 
-        newProject.setId(idCounter.getAndIncrement());
-        projects.put(newProject.getId(), newProject);
+        newProject.setProjectId(idCounter.getAndIncrement());
+        projects.put(newProject.getProjectId(), newProject);
         return newProject;
     }
 
@@ -68,14 +59,13 @@ public class ProjectServiceImpl implements ProjectService {
             return null;
         }
 
-        newProject.setId(projectId);
+        newProject.setProjectId(projectId);
         projects.put(projectId, newProject);
 
         return newProject;
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Project updateProject(Long projectId, Map<String, Object> updatedValues) {
         if (!projects.containsKey(projectId)) {
             return null;
@@ -94,21 +84,11 @@ public class ProjectServiceImpl implements ProjectService {
                 case "description":
                     project.setDescription((String) value);
                     break;
-                case "techStack":
-                    project.setTechStack((List<String>) value);
-                    break;
-                case "repoUrl":
-                    project.setRepoUrl((String) value);
-                    break;
-                case "liveUrl":
-                    project.setLiveUrl((String) value);
-                    break;
                 case "status":
-                    project.setStatus((String) value);
-                    break;
-                case "ownerId":
-                    if (value instanceof Number num) {
-                        project.setOwnerId(num.longValue());
+                    if (value instanceof ProjectStatus status) {
+                        project.setStatus(status);
+                    } else if (value instanceof String statusStr) {
+                        project.setStatus(ProjectStatus.valueOf(statusStr.toUpperCase()));
                     }
                     break;
             }
