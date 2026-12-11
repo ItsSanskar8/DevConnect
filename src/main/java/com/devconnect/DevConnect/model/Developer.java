@@ -24,9 +24,6 @@ import jakarta.persistence.Table;
 @Table(name = "developers")
 public class Developer {
 
-    // @EmbeddedId
-    // private DeveloperId developerId;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "developerId")
@@ -52,12 +49,12 @@ public class Developer {
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "DeveloperSkills", joinColumns = @JoinColumn(name = "developerId"), inverseJoinColumns = @JoinColumn(name = "skillsId"))
-    private List<Skills> skills;
+    private List<Skills> skills = new ArrayList<>();
 
     private String city;
     private Double yearsOfExperience;
 
-    @Column(name = "createdAt")
+    @Column(name = "createdAt", updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updatedAt")
@@ -140,23 +137,29 @@ public class Developer {
     public void setSkills(List<Skills> skills) {
         if (this.skills == null) {
             this.skills = new ArrayList<>();
+        } else {
+            this.skills.clear();
         }
 
-        this.skills.addAll(skills);
-
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public void addSkill(Skills skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
         }
-        this.skills.add(skill);
+        if (skill != null) {
+            this.skills.add(skill);
+        }
     }
 
     public void addSkills(List<Skills> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        if (skills != null) {
             this.skills.addAll(skills);
         }
     }

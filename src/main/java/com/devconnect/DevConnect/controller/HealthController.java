@@ -10,13 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HealthController {
 
-    // URL GET /health
     @GetMapping("/health")
     public String getHealth() {
         return "SpringBoot Application running Healthy";
     }
 
-    // URL /api/v1/status
     @GetMapping("/api/v1/status")
     public Map<String, Object> getStatus() {
         Map<String, Object> map = new HashMap<>();
@@ -27,6 +25,5 @@ public class HealthController {
 
         return map;
     }
-    // JACKSON : converts Java Objects to HTTP request compatible format JSON
 
 }
